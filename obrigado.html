@@ -98,11 +98,19 @@
 </div>
 </main>
 
+<script>
+  /* Telemetria do funil. Vazio = não envia nada, só registra no console.
+     Preencher com o projeto Supabase de analytics para ligar a medição. */
+  window.ADV_ANALYTICS_URL = '';
+  window.ADV_ANALYTICS_KEY = '';
+</script>
 <script type="module">
   // Mantém a origem viva também nesta etapa: se o lead chegar direto aqui
   // por um link com UTM, ela é capturada do mesmo jeito.
   import { capturarOrigem } from './origem.js';
+  import { marcar } from './adv-track.js';
   capturarOrigem();
+  marcar('obrigado');
 </script>
 
 </body>

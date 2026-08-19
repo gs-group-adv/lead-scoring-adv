@@ -1,11 +1,13 @@
 /* Fluxo de agendamento do lead: calendário, horário, dados, confirmação. */
 
 import { db, dispararWebhook } from './db.js';
+import { marcar } from './adv-track.js';
 import { mapaDeDisponibilidade, agendar, slotsDoDia,
          fmtHora, fmtDataLonga, EXPEDIENTE } from './agenda-core.js';
 import { capturarOrigem, origemAtual } from './origem.js';
 
 capturarOrigem();
+marcar('agendar_visto');
 
 const palco = document.querySelector('#palco');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
@@ -212,6 +214,7 @@ function telaDados() {
       formulario: data.origem
     });
 
+    marcar('agendamento_confirmado');
     telaConfirmado(data);
   };
 }
