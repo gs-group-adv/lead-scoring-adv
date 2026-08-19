@@ -4,6 +4,7 @@
 import { PERGUNTAS, calcular } from './scoring.js';
 import { db, dispararWebhook } from './db.js';
 import { capturarOrigem, origemAtual } from './origem.js';
+import { marcar, marcarPergunta } from './adv-track.js';
 
 capturarOrigem();
 
@@ -23,6 +24,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
 const progresso = () => { barra.style.width = (i / TOTAL) * 100 + '%'; };
 
 function telaIntro() {
+  marcar('abertura');
   barra.style.width = '0%';
   palco.innerHTML = `
     <div class="step intro">
@@ -45,10 +47,11 @@ function telaIntro() {
       </button>
       <p class="obs">Suas respostas ficam só com o nosso time comercial.</p>
     </div>`;
-  document.querySelector('#start').onclick = () => { i = 0; telaPergunta(); };
+  document.querySelector('#start').onclick = () => { marcar('inicio'); i = 0; telaPergunta(); };
 }
 
 function telaPergunta() {
+  marcarPergunta(i);
   progresso();
   const q = PERGUNTAS[i];
   const compacto = q.opcoes.length > 8 ? ' compacto' : '';
@@ -79,6 +82,9 @@ function telaPergunta() {
 function escolher(n, botao) {
   botao.classList.add('on');
   respostas[i] = PERGUNTAS[i].opcoes[n];
+  /* Antes do setTimeout: lá dentro o i já avançou e o valor iria para
+     a pergunta errada. */
+  marcarPergunta(i, PERGUNTAS[i].opcoes[n].txt);
   setTimeout(() => {
     i++;
     i < PERGUNTAS.length ? telaPergunta() : telaContato();
@@ -89,6 +95,7 @@ function escolher(n, botao) {
    scoring não depende — só serve para o time conseguir levar a Sessão
    Estratégica e os materiais até o lead. */
 function telaContato() {
+  marcar('contato_visto');
   progresso();
   palco.innerHTML = `
     <div class="step estreito">
@@ -163,6 +170,7 @@ document.addEventListener('keydown', e => {
 });
 
 async function finalizar(dadosContato) {
+  marcar('contato_enviado');
   barra.style.width = '100%';
   palco.innerHTML = '<p class="carregando">Processando suas respostas...</p>';
 
